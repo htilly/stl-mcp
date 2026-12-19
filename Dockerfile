@@ -19,8 +19,11 @@ ADD https://github.com/openscad/MCAD/archive/${MCAD_COMMIT}.tar.gz /tmp/scad/MCA
 # engine, which spends minutes on what Manifold (--backend=manifold, see openscad.py) does in
 # seconds, e.g. BOSL2's herringbone gears. The repository only keeps the latest nightly.
 ADD https://download.opensuse.org/repositories/home:/t-paul/Debian_13/Release.key /etc/apt/keyrings/openscad.asc
+# The first apt-get upgrade (Debian repositories only, before the OpenSCAD repository is added)
+# pulls in Debian security fixes the python:3.12-slim base has not picked up yet, e.g. libbrotli1.
 RUN chmod a+r /etc/apt/keyrings/openscad.asc \
  && apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends ca-certificates \
  && . /etc/os-release \
  && echo "deb [signed-by=/etc/apt/keyrings/openscad.asc] https://download.opensuse.org/repositories/home:/t-paul/Debian_${VERSION_ID}/ ./" \
