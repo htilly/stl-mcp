@@ -65,7 +65,8 @@ every page loads in `<head>` right after `style.css`, so a page never flashes th
 | `--wait` | `#c27c0e` | `#f2a93b` | Live dot while the page is live but no AI client has connected over MCP |
 | `--stage` | `#eef1f5` | `#0e1015` | 3D viewport background (read by `viewer.html`) |
 | `--stage-grid`, `--stage-grid-major` | `#dde2e9`, `#c3cad5` | `#1b1f27`, `#2b313d` | Build plate grid in the viewport |
-| `--plate` | `#f6f7f9` | same | Behind preview PNGs; matches `render.BG` |
+| `--plate` | `#f6f7f9` | `#16191f` | Behind preview PNGs; matches `render.BG` and `render.BG_DARK` (`preview.png?theme=dark`) |
+| `--chip`, `--chip-ink`, `--chip-line` | `#ffffff` 90 %, `#475161`, `#101828` 10 % | `#1e222a` 90 %, `#c3c9d4`, `#ffffff` 10 % | Neutral badges on a thumbnail (type, Private) |
 | `--glass` | white 78 % | `#111318` 72 % | Translucent app bar, viewport toolbars and HUD (with a backdrop blur) |
 | `--glow` | blue 16 % | blue 22 % | Soft brand light behind the login pages |
 | `--measure` | `#db2777` | same | Measurements clicked in the 3D view: their lines, labels and list badges |

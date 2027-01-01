@@ -557,6 +557,19 @@ def test_preview_png_is_rendered_then_cached(client, out_dir):
     assert client.get("/api/models/nope/preview.png").status_code == 404
 
 
+def test_preview_png_has_a_dark_variant(client, out_dir):
+    import io
+
+    from PIL import Image
+    _new_model()
+    corner = lambda r: Image.open(io.BytesIO(r.content)).convert("RGB").getpixel((1, 1))
+    light, dark = (client.get(f"/api/models/demo/preview.png{q}") for q in ("", "?theme=dark"))
+    assert corner(light) == server.render.BG and corner(dark) == server.render.BG_DARK
+    assert (out_dir / "models" / "demo" / "v1" / "preview-dark-2.png").is_file()
+    assert client.get("/api/models/demo/preview.png?theme=dark").content == dark.content
+    assert client.get("/api/models/demo/preview.png").content == light.content
+
+
 def test_api_events_streams_initial_and_changes():
     class Req:
         calls = 0
