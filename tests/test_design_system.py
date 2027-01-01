@@ -221,3 +221,9 @@ def test_viewer_toolbar_puts_comment_first_and_measure_second():
     assert ".toolbar .cta {" in css
     assert ".toolbar .label:not(.keep) { display: none; }" in css
     assert "badge" in (WEB / "comments.js").read_text()
+
+
+def test_untyped_inputs_get_the_design_systems_field_style():
+    """The model name and the editor's fields have no type attribute; they fell back to the browser's look."""
+    css = (WEB / "style.css").read_text()
+    assert ":where(input:not([type]))" in css

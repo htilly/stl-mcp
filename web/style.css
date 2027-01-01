@@ -107,6 +107,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
+html { scrollbar-color: var(--rule-strong) transparent; }
 body {
   background: var(--aluminium); color: var(--graphite);
   font: 400 var(--t-base)/1.5 var(--sans);
@@ -191,12 +192,13 @@ header.top .back { display: none; }
 @media (max-width: 1100px) { .pulse .disk { display: none; } }
 @media (max-width: 960px) { .pulse .online, .pulse .mem { display: none; } }
 @media (max-width: 760px) { .pulse .builds, .pulse .cpu .k { display: none; } .pulse { margin-left: 0; } }
-@media (max-width: 420px) { .pulse .spark { width: 40px; } }
+/* no room on a phone: it would overlap the menu (the Load page is still under Admin) */
+@media (max-width: 520px) { .pulse { display: none; } }
 
 /* primary navigation in the app bar; the current page has aria-current="page" */
 .nav { display: flex; align-items: center; gap: 2px; margin-left: var(--s3); }
 .nav a {
-  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 var(--s3);
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 var(--s3); white-space: nowrap;
   border-radius: var(--r-control); color: var(--scribe); font-weight: 550; font-size: 13.5px;
   transition: background-color .12s, color .12s;
 }
@@ -289,7 +291,8 @@ header.top .back { display: none; }
 .page-head .lead { flex-basis: 100%; color: var(--scribe); margin: -6px 0 0; }
 
 /* ---------------------------------------------------------------- controls */
-input[type=search], input[type=text], input[type=number], input[type=password], textarea, select {
+/* :where keeps type-less inputs at zero specificity, so a class (.title-input) still wins */
+input[type=search], input[type=text], input[type=number], input[type=password], :where(input:not([type])), textarea, select {
   background: var(--field); color: var(--graphite);
   border: 1px solid var(--rule-strong); border-radius: var(--r-control);
   padding: 7px 10px; font: inherit; font-variant-numeric: tabular-nums;
@@ -569,7 +572,7 @@ div.card:hover .name { color: var(--layout); }
 .toast.err { background: var(--fault); color: #fff; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--scribe); pointer-events: none; }
 
-aside.side { background: var(--sheet); border-left: 1px solid var(--rule); overflow-y: auto; }
+aside.side { background: var(--sheet); border-left: 1px solid var(--rule); overflow-y: auto; scrollbar-width: thin; }
 .sec { padding: var(--s4) var(--s5); border-bottom: 1px solid var(--rule); }
 .sec > h2 {
   display: flex; align-items: center; gap: var(--s2);
@@ -593,6 +596,7 @@ aside.side { background: var(--sheet); border-left: 1px solid var(--rule); overf
 
 .part { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: var(--s3); align-items: center; padding: var(--s2) 0; }
 .part + .part { border-top: 1px solid var(--rule); }
+.part .dl { display: flex; gap: var(--s1); }
 .part .pname { font-weight: 600; overflow-wrap: anywhere; }
 .swatch {
   width: 16px; height: 16px; border-radius: 5px; cursor: pointer; padding: 0;
@@ -600,6 +604,8 @@ aside.side { background: var(--sheet); border-left: 1px solid var(--rule); overf
 }
 .swatch.off { opacity: 1; background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--rule-strong); }
 .part .dims { color: var(--scribe); font-size: var(--t-sm); }
+.part .dims span { display: block; }
+.part-zips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
 
 .params { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 6px var(--s3); align-items: center; }
 .params label { font-family: var(--mono); font-size: var(--t-sm); overflow: hidden; text-overflow: ellipsis; color: var(--graphite); }
@@ -925,7 +931,7 @@ h3.sub { font-size: var(--t-base); margin: 0 0 var(--s2); }
   .menu a, .menu button { height: 44px; font-size: 15px; }
   .settings-nav button { height: 44px; }
   .umenu > button { height: 40px; }
-  input[type=search], input[type=text], input[type=number], input[type=password], textarea, select { font-size: 16px; }
+  input[type=search], input[type=text], input[type=number], input[type=password], input:not([type]), textarea, select { font-size: 16px; }
   .search input[type=search] { height: 40px; }
   .params input { font-size: 16px; }
   .tb .copy { width: 28px; height: 28px; margin: -6px -8px 0 0; }
