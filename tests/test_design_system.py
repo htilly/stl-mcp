@@ -234,3 +234,11 @@ def test_untyped_inputs_get_the_design_systems_field_style():
     """The model name and the editor's fields have no type attribute; they fell back to the browser's look."""
     css = (WEB / "style.css").read_text()
     assert ":where(input:not([type]))" in css
+
+
+def test_admin_facts_are_not_cut_off():
+    """Nine facts per user and six about the host do not fit on one row: rows of three, values wrap."""
+    css = (WEB / "style.css").read_text()
+    both = ".admin .user .tb{0}, .admin.load .server .tb{0} {{"
+    assert both.format("") + " grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }" in css
+    assert both.format(" dd") + " white-space: normal;" in css
