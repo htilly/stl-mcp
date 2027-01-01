@@ -2841,6 +2841,32 @@ async def export_obj_zip(request):
         "Cache-Control": "private"})
 
 
+async def export_stl_zip(request):
+    """ZIP with one <part>.stl per part of a version (?version=N, default current)."""
+    mid = request.path_params["id"]
+    lib = _req_lib(request)
+    try:
+        m = lib.models.get(mid)
+        v = Store.version(m, int(request.query_params["version"])) if "version" in request.query_params \
+            else Store.current(m)
+        if v.get("pruned"):
+            raise ValueError("the version's files have been pruned – use revert")
+
+        def work():
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                for p in v["parts"].values():
+                    path = lib.models.file(mid, p["file"])
+                    z.write(path, path.name)
+            return buf.getvalue()
+        data = await lib.build(work, mesh=True, job="export")
+    except Exception as e:  # noqa: BLE001
+        return _err(e)
+    return Response(data, media_type="application/zip", headers={
+        "Content-Disposition": f'attachment; filename="{mid}_v{v["version"]}_stl.zip"',
+        "Cache-Control": "private"})
+
+
 def _serve_file(d: Path, name: str):
     p = d / Path(name).name
     if p.suffix not in FILE_TYPES or not p.is_file():
@@ -3011,6 +3037,7 @@ app = Starlette(
         Route("/api/models/{id}", api_model, methods=["GET", "POST", "DELETE"]),
         Route("/api/models/{id}/preview.png", preview),
         Route("/api/models/{id}/export.zip", export_obj_zip),
+        Route("/api/models/{id}/stl.zip", export_stl_zip),
         Route("/api/models/{id}/measure", api_measure),
         Route("/api/models/{id}/mesh", api_mesh, methods=["POST"]),
         Route("/api/events", api_events),

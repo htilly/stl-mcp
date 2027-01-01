@@ -108,8 +108,8 @@ change it; only the owner (and admins) can change it, and its comments stay priv
 
 `/m/<id>` shows one model: rotate and zoom, Iso/Front/Top/Right views, **Spread** to pull parts
 apart, edges, mesh and spin. The side panel has the description, version history, Private/Public,
-every part with its size, volume, print warnings and STL/OBJ download (and STEP for build123d
-models), and the model's
+every part with its size, volume, print warnings and STL/OBJ download, zips with all parts as STL
+or OBJ (and STEP for build123d models), and the model's
 **Parameters**, which you can change and **Rebuild** right there. The view updates **immediately**
 when Claude changes the model.
 

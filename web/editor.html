@@ -19,7 +19,7 @@
 </script>
 <style>
   .ed-layout { display: grid; grid-template-columns: 230px 1fr 290px; height: calc(100vh - 56px); min-height: 420px; }
-  .ed-palette, .ed-inspector { background: var(--sheet); overflow-y: auto; padding: var(--s3); min-height: 0; }
+  .ed-palette, .ed-inspector { background: var(--sheet); overflow-y: auto; scrollbar-width: thin; padding: var(--s3); min-height: 0; }
   .ed-palette { border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: var(--s2); }
   .ed-inspector { border-left: 1px solid var(--rule); }
   .ed-palette h2, .ed-inspector h2 { margin: var(--s2) 0 var(--s2); font-size: var(--t-xs); color: var(--scribe); font-weight: 650; text-transform: none; letter-spacing: .02em; display: flex; align-items: center; gap: var(--s2); }
@@ -58,7 +58,7 @@
   .ed-tools .sp { flex: 1; }
   .ed-grid { display: grid; grid-template-columns: 30px 1fr 1fr 1fr; gap: 4px 6px; align-items: center; margin-bottom: var(--s3); }
   .ed-grid label, .prm label { font-size: var(--t-sm); color: var(--scribe); }
-  .ed-grid input, .prm input, .prm select, .prm textarea { width: 100%; min-width: 0; font-size: 13px; }
+  .ed-grid input, .prm input, .prm select, .prm textarea { width: 100%; min-width: 0; padding: 4px 6px; font-size: 13px; }
   .ed-grid input.expr, .prm input.expr { color: #7b5cd6; }
   .prm { display: grid; grid-template-columns: 74px 1fr 22px; gap: 4px 6px; align-items: center; margin-bottom: var(--s3); }
   .prm .multi { display: flex; gap: 4px; }
@@ -67,7 +67,7 @@
   .align { display: grid; grid-template-columns: 20px repeat(4, 1fr); gap: 4px; align-items: center; margin-bottom: var(--s2); }
   .align button { height: 26px; padding: 0 4px; font-size: 12px; }
   .vars { display: grid; grid-template-columns: 1fr 1fr 22px; gap: 4px 6px; align-items: center; margin-bottom: var(--s2); }
-  .vars input { width: 100%; min-width: 0; font-size: 13px; }
+  .vars input { width: 100%; min-width: 0; padding: 4px 6px; font-size: 13px; }
   .errnote { color: var(--fault, #c0392b); font-size: var(--t-sm); margin: var(--s2) 0; }
   .ed-banner { position: absolute; left: 50%; bottom: var(--s3); transform: translateX(-50%); z-index: 5; max-width: 90%; padding: var(--s2) var(--s3);
     background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--r-panel); box-shadow: var(--shadow-md); display: flex; gap: var(--s3); align-items: center; font-size: 13px; }

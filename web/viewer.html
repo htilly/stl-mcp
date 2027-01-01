@@ -90,8 +90,11 @@
     <div class="sec">
       <h2>Parts <span id="vlabel" class="pill"></span></h2>
       <div id="parts"></div>
-      <a class="btn sm" id="objzip" href="#" download title="Every component (each shape of the recipe, each part) as its own object in one OBJ + MTL zip, with colours">OBJ (all components)</a>
-      <a class="btn sm" id="step" href="#" download hidden title="The exact CAD model (all parts) as STEP, for Fusion, FreeCAD, Onshape and other CAD programs">STEP</a>
+      <div class="part-zips">
+        <a class="btn sm" id="stlzip" href="#" download title="Every part as its own STL file, in one zip"><svg class="i sm" aria-hidden="true"><use href="/static/icons.svg#i-download"/></svg>STL (all parts)</a>
+        <a class="btn sm" id="objzip" href="#" download title="Every component (each shape of the recipe, each part) as its own object in one OBJ + MTL zip, with colours"><svg class="i sm" aria-hidden="true"><use href="/static/icons.svg#i-download"/></svg>OBJ (all components)</a>
+        <a class="btn sm" id="step" href="#" download hidden title="The exact CAD model (all parts) as STEP, for Fusion, FreeCAD, Onshape and other CAD programs"><svg class="i sm" aria-hidden="true"><use href="/static/icons.svg#i-download"/></svg>STEP</a>
+      </div>
     </div>
     <div class="sec" id="measuresec">
       <h2>Measurements</h2>
@@ -109,8 +112,8 @@
     <div class="sec" id="commentsec">
       <h2>Comments <span class="pill" id="ccount"></span></h2>
       <div id="comments"></div>
-      <div class="row hint" style="margin-top:6px">
-        <label><input type="checkbox" id="showresolved"> Show resolved</label>
+      <div class="row hint" style="margin:6px 0 var(--s2)">
+        <label><input type="checkbox" id="showresolved">&nbsp; Show resolved</label>
       </div>
       <p class="hint" id="chint">Choose <b>Comment</b>, then click the model where something should change.
         Tell Claude to look at the comments and it gets the exact point and the part of the recipe there.</p>
@@ -259,6 +262,8 @@ function renderSide() {
   if (document.activeElement !== $("desc")) $("desc").value = model.description || "";
   $("mid").textContent = model.id;
   renderAccess();
+  $("stlzip").hidden = Object.keys(ver.parts).length < 2;  // one part: its own STL button is enough
+  $("stlzip").href = `/api/models/${encodeURIComponent(model.id)}/stl.zip?version=${ver.version}`;
   $("objzip").href = `/api/models/${encodeURIComponent(model.id)}/export.zip?version=${ver.version}`;
   $("step").hidden = !ver.step_url;
   if (ver.step_url) $("step").href = ver.step_url;
@@ -270,10 +275,12 @@ function renderSide() {
             title="${hidden.has(name) ? "Show" : "Hide"} ${esc(name)}" aria-pressed="${!hidden.has(name)}"
             style="background:${PART_COLORS[i % PART_COLORS.length]}"></button>
       <div><div class="pname">${esc(name)}</div>
-        <div class="dims">${fmt(p.extents_mm)}, ${p.volume_cm3} cm³</div>
+        <div class="dims"><span>${fmt(p.extents_mm)}</span><span>${p.volume_cm3} cm³</span></div>
         ${warnHtml(p, name)}</div>
-      <a class="btn sm" href="${p.url}" download title="Download ${esc(name)} as STL">${icon("download", "sm")}STL</a>
-      <a class="btn sm" href="${p.url}?format=obj" download title="Download ${esc(name)} as OBJ">${icon("download", "sm")}OBJ</a>
+      <div class="dl">
+        <a class="btn sm" href="${p.url}" download title="Download ${esc(name)} as STL">${icon("download", "sm")}STL</a>
+        <a class="btn sm" href="${p.url}?format=obj" download title="Download ${esc(name)} as OBJ">${icon("download", "sm")}OBJ</a>
+      </div>
     </div>`).join("");
   document.querySelectorAll(".fixbtn").forEach((b) => b.onclick = () => {
     const part = b.dataset.part, w = ver.parts[part].warnings?.[+b.dataset.i];
