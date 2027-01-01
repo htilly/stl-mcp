@@ -60,8 +60,15 @@ def test_part_colors_match_renderer():
 
 def test_preview_plate_matches_renderer():
     css = (WEB / "style.css").read_text()
-    plate = re.search(r"--plate: #([0-9a-f]{6})", css).group(1)
-    assert tuple(int(plate[i:i + 2], 16) for i in (0, 2, 4)) == render.BG
+    plates = [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in re.findall(r"--plate: #([0-9a-f]{6})", css)]
+    assert plates == [render.BG, render.BG_DARK, render.BG_DARK]  # light, auto dark, forced dark
+
+
+def test_thumbnails_follow_the_theme():
+    js = (WEB / "common.js").read_text()
+    assert "&theme=dark" in js and 'addEventListener("themechange"' in js
+    for page in ("index", "gallery", "models"):
+        assert "${thumb(m)}" in (WEB / f"{page}.html").read_text()
 
 
 def test_tokens_have_dark_values():

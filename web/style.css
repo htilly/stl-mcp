@@ -46,7 +46,8 @@
   --stage: #eef1f5;          /* 3D viewport background */
   --stage-grid: #dde2e9;
   --stage-grid-major: #c3cad5;
-  --plate: #f6f7f9;          /* preview PNG background (render.BG) */
+  --plate: #f6f7f9;          /* preview PNG background (render.BG, BG_DARK) */
+  --chip: rgb(255 255 255 / .9); --chip-ink: #475161; --chip-line: rgb(16 24 40 / .1);  /* badges on a thumbnail */
   --glass: rgb(255 255 255 / .78);   /* translucent header and floating toolbars */
   --glow: rgb(59 130 246 / .16);     /* the soft brand light behind login pages */
   --measure: #db2777;        /* measurements clicked in the 3D view (and their list badges) */
@@ -79,7 +80,8 @@
     --layout: #6aa6ff; --layout-ink: #0a0b0e; --layout-wash: #15233f; --brand: #3b82f6;
     --primary: #3b82f6; --primary-hover: #5b96f7;
     --pei: #e8b552; --ember: #22d3ee; --fault: #f0735f; --fault-wash: #2c1513; --sound: #4cc38a; --wait: #f2a93b;
-    --stage: #0e1015; --stage-grid: #1b1f27; --stage-grid-major: #2b313d;
+    --stage: #0e1015; --stage-grid: #1b1f27; --stage-grid-major: #2b313d; --plate: #16191f;
+    --chip: rgb(30 34 42 / .9); --chip-ink: #c3c9d4; --chip-line: rgb(255 255 255 / .1);
     --glass: rgb(17 19 24 / .72); --glow: rgb(59 130 246 / .22);
     --shadow-xs: 0 1px 2px rgb(0 0 0 / .4);
     --shadow-sm: 0 1px 3px rgb(0 0 0 / .5), 0 0 0 1px rgb(255 255 255 / .02);
@@ -94,7 +96,8 @@
   --layout: #6aa6ff; --layout-ink: #0a0b0e; --layout-wash: #15233f; --brand: #3b82f6;
   --primary: #3b82f6; --primary-hover: #5b96f7;
   --pei: #e8b552; --ember: #22d3ee; --fault: #f0735f; --fault-wash: #2c1513; --sound: #4cc38a; --wait: #f2a93b;
-  --stage: #0e1015; --stage-grid: #1b1f27; --stage-grid-major: #2b313d;
+  --stage: #0e1015; --stage-grid: #1b1f27; --stage-grid-major: #2b313d; --plate: #16191f;
+    --chip: rgb(30 34 42 / .9); --chip-ink: #c3c9d4; --chip-line: rgb(255 255 255 / .1);
   --glass: rgb(17 19 24 / .72); --glow: rgb(59 130 246 / .22);
   --shadow-xs: 0 1px 2px rgb(0 0 0 / .4);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / .5), 0 0 0 1px rgb(255 255 255 / .02);
@@ -418,7 +421,7 @@ main.lib { padding: var(--s5) var(--s5) var(--s4); max-width: 1440px; margin: 0 
   position: absolute; bottom: var(--s2); right: var(--s2);
   display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px;
   border-radius: 99px; font-size: var(--t-xs); font-weight: 650;
-  background: rgb(255 255 255 / .9); color: #475161; border: 1px solid rgb(16 24 40 / .1);
+  background: var(--chip); color: var(--chip-ink); border: 1px solid var(--chip-line);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .vbadge .i { width: 13px; height: 13px; stroke-width: 2; }
@@ -429,7 +432,7 @@ main.lib { padding: var(--s5) var(--s5) var(--s4); max-width: 1440px; margin: 0 
   position: absolute; top: var(--s2); left: var(--s2);
   display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
   border-radius: 99px; font-size: var(--t-xs); font-weight: 700; letter-spacing: .01em;
-  background: rgb(255 255 255 / .9); color: #475161; border: 1px solid rgb(16 24 40 / .1);
+  background: var(--chip); color: var(--chip-ink); border: 1px solid var(--chip-line);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .sbadge.stl { background: #475161; color: #fff; border-color: transparent; }

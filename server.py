@@ -2706,21 +2706,22 @@ async def files(request):
 
 
 async def preview(request):
-    """PNG preview (the same rendering Claude sees)."""
+    """PNG preview (the same rendering Claude sees); ?theme=dark gives it a dark background."""
     mid = request.path_params["id"]
     lib = _req_lib(request)
     try:
         m = lib.models.get(mid)
         v = Store.current(m)
         # bump the suffix when the rendering changes, so cached thumbnails are redrawn
-        cache = store.dir / mid / f"v{v['version']}" / "preview-2.png"
+        dark = request.query_params.get("theme") == "dark"
+        cache = store.dir / mid / f"v{v['version']}" / ("preview-dark-2.png" if dark else "preview-2.png")
         if cache.is_file():
             return FileResponse(cache, media_type="image/png", headers={"Cache-Control": "private"})
 
         def work():
             import trimesh
             parts = {n: trimesh.load(lib.models.file(mid, p["file"])) for n, p in v["parts"].items()}
-            png = render.render_png(parts, ("iso",), size=360, footer_text=False)
+            png = render.render_png(parts, ("iso",), size=360, footer_text=False, dark=dark)
             cache.write_bytes(png)
             return png
         png = await _run(work)

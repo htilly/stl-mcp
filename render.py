@@ -15,6 +15,9 @@ from PIL import Image, ImageDraw, ImageFont
 PART_COLORS = [(79, 140, 255), (255, 154, 60), (90, 200, 120), (230, 90, 120), (170, 120, 255),
                (60, 200, 210)]
 BG = (246, 247, 249)
+BG_DARK = (22, 25, 31)  # the web UI's thumbnails in dark mode; Claude always sees the light ones
+AXES = ((220, 60, 60), (60, 170, 60), (60, 90, 230))
+AXES_DARK = ((240, 100, 100), (90, 200, 90), (120, 150, 255))
 
 # (name, azimuth, elevation) – azimuth 0 = looking along +y (from the front), z up
 VIEWS = {"iso": ("iso", -45, 30), "front": ("front", 0, 0), "top": ("top", 0, 90),
@@ -89,9 +92,9 @@ def _font(size):
     return ImageFont.load_default()
 
 
-def render_view(meshes, az, el, size=420, label="", ss=2):
+def render_view(meshes, az, el, size=420, label="", ss=2, dark=False):
     W = size * ss
-    img = Image.new("RGB", (W, W), BG)
+    img = Image.new("RGB", (W, W), BG_DARK if dark else BG)
     draw = ImageDraw.Draw(img)
     right, up, fwd = _rot(az, el)
     allv = np.vstack([m.vertices for _, m in meshes])
@@ -139,8 +142,7 @@ def render_view(meshes, az, el, size=420, label="", ss=2):
 
     # small axis indicator
     o = np.array([34, size - 34]) * ss * 1.0      # inset so arrows pointing left/down stay in frame
-    for vec, col, txt in (((1, 0, 0), (220, 60, 60), "x"), ((0, 1, 0), (60, 170, 60), "y"),
-                          ((0, 0, 1), (60, 90, 230), "z")):
+    for vec, col, txt in zip(((1, 0, 0), (0, 1, 0), (0, 0, 1)), AXES_DARK if dark else AXES, "xyz"):
         d = np.array([np.dot(vec, right), -np.dot(vec, up)])
         if np.linalg.norm(d) < 0.15:
             continue
@@ -148,14 +150,14 @@ def render_view(meshes, az, el, size=420, label="", ss=2):
         draw.line([*o, *e], fill=col, width=2 * ss)
         draw.text(tuple(e + d * 4 * ss - np.array([3, 6]) * ss), txt, fill=col, font=_font(11 * ss))
     if label:
-        draw.text((8 * ss, 6 * ss), label, fill=(60, 60, 70), font=_font(13 * ss))
+        draw.text((8 * ss, 6 * ss), label, fill=(200, 204, 212) if dark else (60, 60, 70), font=_font(13 * ss))
     return img.resize((size, size), Image.LANCZOS)
 
 
 def render_png(parts: dict[str, trimesh.Trimesh], views=("iso", "front", "top", "right"),
-               size=420, spread=True, footer_text=True) -> bytes:
+               size=420, spread=True, footer_text=True, dark=False) -> bytes:
     meshes = layout(parts, spread)
-    tiles = [render_view(meshes, VIEWS[v][1], VIEWS[v][2], size, VIEWS[v][0] if footer_text else "")
+    tiles = [render_view(meshes, VIEWS[v][1], VIEWS[v][2], size, VIEWS[v][0] if footer_text else "", dark=dark)
              for v in views]
     cols = 2 if len(tiles) > 1 else 1
     rows = math.ceil(len(tiles) / cols)

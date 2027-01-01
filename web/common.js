@@ -191,3 +191,14 @@ export function plainStl(ver) {
 export const visBadge = (visibility, cls = "") => visibility === "public"
   ? `<span class="vbadge public${cls ? " " + cls : ""}" title="Public: in the gallery, anyone logged in can view and copy it">${icon("globe")}Public</span>`
   : `<span class="vbadge${cls ? " " + cls : ""}" title="Private: only you can see it">${icon("lock")}Private</span>`;
+
+// A model's thumbnail, drawn on the plate of the current theme. A theme switch swaps the pictures.
+const thumbSrc = (base) => base + (window.autosmithTheme?.effective() === "dark" ? "&theme=dark" : "");
+export const thumb = (m) => {
+  const base = `/api/models/${encodeURIComponent(m.id)}/preview.png?v=${m.version}.2`;
+  return `<img loading="lazy" alt="" data-thumb="${esc(base)}" src="${esc(thumbSrc(base))}">`;
+};
+window.addEventListener("themechange", () => document.querySelectorAll("img[data-thumb]").forEach((i) => {
+  const src = thumbSrc(i.dataset.thumb);
+  if (i.getAttribute("src") !== src) i.src = src;
+}));
