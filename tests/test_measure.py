@@ -229,3 +229,9 @@ def test_measuring_bar_has_snap_undo_and_done():
         assert a in js
     icons = (web / "icons.svg").read_text()
     assert 'id="i-magnet"' in icons and 'id="i-undo"' in icons
+
+
+def test_js_says_no_round_holes_only_once(js):
+    """One line for the whole model, not one per part; parts that were not measured are not claimed empty."""
+    assert js["empty"] == ["No round holes or bosses found.", "No round holes or bosses in a, c.", "",
+                           "No round holes or bosses found.", ""]
