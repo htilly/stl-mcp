@@ -115,7 +115,7 @@ function logins(rows) {
 }
 function perDay(rows) {
   return `<ul class="help logins">${rows.map((r) => `<li>${esc(r.day)} · ${cpu(r.cpu_seconds)} CPU
-    · ${builds(r.builds)} · ${dur(Math.round(r.wall_seconds))} running</li>`).join("") || "<li>No builds in the last ${days} days</li>"}</ul>`;
+    · ${builds(r.builds)} · ${dur(Math.round(r.wall_seconds))} running</li>`).join("") || `<li>No builds in the last ${days} days</li>`}</ul>`;
 }
 const browser = (ua) => {
   const b = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "";
