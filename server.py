@@ -2066,6 +2066,30 @@ async def api_admin_users(_):
     return JSONResponse({"users": await _run(collect), "signup": SIGNUP, "cpu_days": CPU_STATS_DAYS})
 
 
+# ---- admin: every model, grouped by user
+
+async def page_admin_models(_):
+    return FileResponse(WEB / "models.html")
+
+
+async def api_admin_models(_):
+    """Users that have models, by name, each with their models (most recently changed first).
+    Models without an owner come last, in a group whose id is null."""
+    def collect():
+        by_owner: dict[str | None, list[dict]] = {}
+        for m in store.list():
+            by_owner.setdefault(m.get("owner"), []).append(_model_row(m))
+        out = [{"id": u["id"], "display_name": u["display_name"], "email": u["email"],
+                "models": by_owner.pop(u["id"])}
+               for u in oauth.state.users() if u["id"] in by_owner]
+        out.sort(key=lambda u: (u["display_name"] or u["email"] or "").casefold())
+        rest = [m for models in by_owner.values() for m in models]
+        if rest:
+            out.append({"id": None, "display_name": "", "email": None, "models": rest})
+        return out
+    return JSONResponse({"users": await _run(collect)})
+
+
 async def page_admin_load(_):
     return FileResponse(WEB / "load.html")
 
@@ -2461,20 +2485,23 @@ async def api_gallery(request):
     return JSONResponse({"models": out})
 
 
+def _model_row(m: dict) -> dict:
+    """One model as the library and the admin Models page list it."""
+    cur = Store.current(m)
+    return {"id": m["id"], "name": m["name"], "description": m.get("description", ""),
+            "updated": m["updated"], "version": cur["version"], "kind": cur["kind"],
+            "source": _source(cur), "versions": len(m["versions"]), "open_comments": _open(m),
+            "visibility": m.get("visibility", "private"),
+            "warnings": sum(len(p.get("warnings", [])) for p in cur["parts"].values()),
+            "parts": {n: {"url": f"/files/{m['id']}/{p['file']}",
+                          "extents_mm": p["extents_mm"]} for n, p in cur["parts"].items()}}
+
+
 async def api_models(request):
     if request.method == "POST":
         return await _create_blank(request)
     lib = _req_lib(request)
-    out = []
-    for m in lib.models.list():
-        cur = Store.current(m)
-        out.append({"id": m["id"], "name": m["name"], "description": m.get("description", ""),
-                    "updated": m["updated"], "version": cur["version"], "kind": cur["kind"],
-                    "source": _source(cur), "versions": len(m["versions"]), "open_comments": _open(m),
-                    "visibility": m.get("visibility", "private"),
-                    "warnings": sum(len(p.get("warnings", [])) for p in cur["parts"].values()),
-                    "parts": {n: {"url": f"/files/{m['id']}/{p['file']}",
-                                  "extents_mm": p["extents_mm"]} for n, p in cur["parts"].items()}})
+    out = [_model_row(m) for m in lib.models.list()]
     return JSONResponse({"models": out, "revision": store.revision_for(lib.user)})
 
 
@@ -2990,8 +3017,10 @@ app = Starlette(
         Route("/admin", page_admin),
         Route("/admin/design", page_admin_design),
         Route("/admin/users", page_admin_users),
+        Route("/admin/models", page_admin_models),
         Route("/admin/load", page_admin_load),
         Route("/admin/feedback", page_admin_feedback),
+        Route("/api/admin/models", api_admin_models),
         Route("/api/admin/load", api_admin_load),
         Route("/api/admin/limits", api_admin_limits, methods=["GET", "POST"]),
         Route("/api/admin/feedback", api_admin_feedback, methods=["GET", "POST"]),

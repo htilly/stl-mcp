@@ -898,6 +898,16 @@ h3.sub { font-size: var(--t-base); margin: 0 0 var(--s2); }
 .admin .user .acts { padding-bottom: var(--s2); }
 .admin .user.off { opacity: .7; }
 .admin .msg.err { color: var(--fault); }
+.admin .owners { display: flex; flex-direction: column; gap: var(--s3); }
+.admin .owner { padding: 0; }
+.admin .owner summary { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4); list-style: none; color: var(--graphite); font-size: var(--t-md); }
+.admin .owner summary::-webkit-details-marker { display: none; }
+.admin .owner summary .i { flex: none; transform: rotate(-90deg); transition: transform .15s; }
+.admin .owner[open] summary .i { transform: none; }
+.admin .owner summary .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--scribe); font-size: var(--t-sm); }
+.admin .owner summary .pill { flex: none; }
+.admin .owner .card .tb { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.admin .owner .grid { grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); padding: var(--s1) var(--s4) var(--s4); }
 .admin .search input[type=search] { width: 100%; }
 .admin.load .num { font-variant-numeric: tabular-nums; }
 .admin.load .scad > .help { margin: 0 0 var(--s2); color: var(--scribe); font-size: var(--t-sm); max-width: 64ch; }

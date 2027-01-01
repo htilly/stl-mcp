@@ -266,7 +266,7 @@ keep yours.
 
 ### Admin
 
-Admins get an **Admin** section with five pages:
+Admins get an **Admin** section with six pages:
 
 | | |
 |---|---|
@@ -274,6 +274,9 @@ Admins get an **Admin** section with five pages:
 | ![The print-check settings](docs/img/admin.png) | ![The users page](docs/img/users.png) |
 | **Load** (`/admin/load`): CPU and memory of the host, per online user and per build, and OpenSCAD limits | **Feedback** (`/admin/feedback`): the [feedback button](#feedback-button) that turns a user's text into a GitHub issue |
 | ![The load page](docs/img/load.png) | ![The feedback settings](docs/img/feedback.png) |
+
+**Models** (`/admin/models`): every model on the server, grouped by user. The groups start collapsed;
+click a user to see their models, or search by model, name or email.
 
 **Design system** (`/admin/design`): colours, type, icons and components, read live from
 `style.css` and `icons.svg`, and written up in [`docs/DESIGN.md`](docs/DESIGN.md).
