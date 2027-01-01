@@ -512,9 +512,11 @@ export function createMeasure(st, {
         return `<li data-k="${esc(k)}" class="${s.kind}" title="Show them in the view">${esc(core.summaryLine(s))}</li>`;
       }).join("");
       return `<div class="mpart">${names.length > 1 ? `<b>${esc(n)}</b> ` : ""}<span class="hint">${m.extents_mm.map(core.mm).join(" × ")} mm</span>
-        ${lines ? `<ul class="msum">${lines}</ul>` : `<p class="hint">No round holes or bosses found.</p>`}
+        ${lines ? `<ul class="msum">${lines}</ul>` : ""}
         ${m.note ? `<p class="hint">${esc(m.note)}</p>` : ""}</div>`;
     }).join("");
+    const none = core.emptyLine(feats);
+    if (none) summary.insertAdjacentHTML("beforeend", `<p class="hint">${esc(none)}</p>`);
     summary.querySelectorAll("li[data-k]").forEach((li) => { li.onclick = () => flash(li.dataset.k); });
   }
 

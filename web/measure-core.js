@@ -92,6 +92,14 @@ export function summaryLine(s) {
   return out;
 }
 
+// One line for all the parts without round features ("" when there are none), instead of one each.
+// Parts with a note are left out: the note says why they were not measured.
+export function emptyLine(feats) {
+  const names = Object.keys(feats), empty = names.filter((n) => !feats[n].summary?.length && !feats[n].note);
+  if (!empty.length) return "";
+  return `No round holes or bosses ${empty.length === names.length ? "found" : `in ${empty.join(", ")}`}.`;
+}
+
 // Dimension lines for a box [min, max]: width along x under the front edge, depth along y beside
 // the right edge and height up the front right edge, each moved `gap` away from the box, with
 // extension lines from the box out to it.

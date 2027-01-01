@@ -20,6 +20,8 @@ out.summary = [
   { kind: "hole", count: 1, diameter: 8, depth: 3, through: false },
   { kind: "boss", count: 2, diameter: 6, depth: null, pattern_mm: { x: 0, y: 20 } },
 ].map(m.summaryLine);
+const hole = { summary: [{ kind: "hole" }] }, none = { summary: [] };
+out.empty = [{ a: none, b: none }, { a: none, b: hole, c: none }, { a: hole }, { a: none }, { a: { summary: [], note: "too big" } }].map(m.emptyLine);
 out.dims = m.boxDimensions([0, 0, 0], [60, 40, 5], 4);
 out.flat = m.boxDimensions([0, 0, 0], [10, 10, 0], 3).map((d) => d.axis);
 out.cull = m.cullOverlaps([{ x: 0, y: 0, w: 10, h: 10 }, { x: 5, y: 5, w: 10, h: 10 }, null, { x: 50, y: 0, w: 10, h: 10 },
