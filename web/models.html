@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models · autosmith</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
+<link rel="manifest" href="/static/brand/site.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<meta property="og:site_name" content="autosmith.eu">
+<meta property="og:title" content="autosmith: STL, made by AI">
+<meta property="og:image" content="/static/brand/og-image.png">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/theme.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="/" title="Back to the library"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#i-mark"/></svg><span class="name">auto<b>smith</b></span></a>
+  <span class="crumb admin-crumb"><b>Admin</b></span>
+  <div class="grow"></div>
+  <div data-usermenu></div>
+</header>
+<div class="subnav">
+  <nav class="tabs" aria-label="Admin pages">
+    <a href="/admin"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#i-settings"/></svg>Print check</a>
+    <a href="/admin/users"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#i-user"/></svg>Users</a>
+    <a href="/admin/models" aria-current="page"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#i-grid"/></svg>Models</a>
+    <a href="/admin/load"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#i-gauge"/></svg>Load</a>
+    <a href="/admin/feedback"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#i-comment"/></svg>Feedback</a>
+    <a href="/admin/design"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#i-swatch"/></svg>Design system</a>
+  </nav>
+</div>
+<main class="admin">
+  <h1>Models</h1>
+  <p class="msg" id="summary">Loading…</p>
+  <div class="row"><label class="search grow"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#i-search"/></svg>
+    <input type="search" id="q" placeholder="Search model, name or email" autocomplete="off" aria-label="Search models and users"></label></div>
+  <div id="users" class="owners"></div>
+  <p class="msg" id="msg"></p>
+</main>
+<script type="module">
+import { api, ago, fmt, esc, icon, sourceBadge, visBadge } from "/static/common.js";
+
+const $ = (id) => document.getElementById(id);
+const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+let users = [];
+const open = new Set();  // ids of the users the admin has expanded; everyone starts collapsed
+
+function card(m) {
+  const parts = Object.values(m.parts);
+  return `<div class="card">
+    <a class="cover" href="/m/${encodeURIComponent(m.id)}">
+      <div class="thumb"><img loading="lazy" alt="" src="/api/models/${encodeURIComponent(m.id)}/preview.png?v=${m.version}.2">
+        ${sourceBadge(m.source)}${visBadge(m.visibility).replace("only you can see it", "only its owner and admins can see it")}</div>
+      <div class="name" title="${esc(m.name)}">${esc(m.name)}</div></a>
+    <dl class="tb two">
+      <div><dt>${parts.length === 1 ? "Size" : "Parts"}</dt><dd>${parts.length === 1 ? fmt(parts[0].extents_mm) : parts.length}</dd></div>
+      <div><dt>Changed</dt><dd>${ago(m.updated)}</dd></div>
+    </dl></div>`;
+}
+
+function draw() {
+  const term = $("q").value.trim().toLowerCase();
+  const has = (...s) => s.join(" ").toLowerCase().includes(term);
+  // a match on the user shows all their models, otherwise only the models that match
+  const list = users.map((u) => ({ ...u, shown: !term || has(u.display_name, u.email || "") ? u.models
+    : u.models.filter((m) => has(m.name, m.id, m.description)) })).filter((u) => u.shown.length);
+  $("users").innerHTML = list.map((u) => `<details class="group owner" data-id="${esc(u.id || "")}" ${term || open.has(u.id || "") ? "open" : ""}>
+    <summary>${icon("chevron")}<b>${esc(u.id ? u.display_name || "(no name)" : "No owner")}</b>
+      <span class="who">${esc(u.email || "")}</span>
+      <span class="pill">${u.shown.length === u.models.length ? count(u.models.length, "model") : `${u.shown.length} of ${count(u.models.length, "model")}`}</span></summary>
+    <div class="grid">${u.shown.map(card).join("")}</div></details>`).join("")
+    || `<p class="msg">${term ? "No models or users match." : "No models yet."}</p>`;
+}
+
+// Remember what was opened by hand, so clearing a search goes back to it.
+$("users").addEventListener("click", (e) => {
+  const d = e.target.closest("summary")?.parentElement;
+  if (!d || $("q").value.trim()) return;
+  if (d.open) open.delete(d.dataset.id); else open.add(d.dataset.id);  // the click toggles it after this
+});
+$("q").addEventListener("input", draw);
+
+try {
+  users = (await api("/api/admin/models")).users;
+  const owners = users.filter((u) => u.id).length;
+  $("summary").textContent = `${count(users.reduce((n, u) => n + u.models.length, 0), "model")} from ${count(owners, "user")}. Click a user to see their models.`;
+  draw();
+} catch (err) {
+  $("summary").textContent = "";
+  $("msg").textContent = `Could not load the models: ${err.message}`;
+  $("msg").className = "msg err";
+}
+</script>
+<script type="module" src="/static/nav.js"></script>
+</body>
+</html>

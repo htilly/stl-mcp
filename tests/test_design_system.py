@@ -135,7 +135,7 @@ def test_3d_view_follows_the_theme_switch():
     assert 'addEventListener("themechange"' in (WEB / "stage.js").read_text()
 
 
-@pytest.mark.parametrize("name", ["index", "gallery", "viewer", "editor", "admin", "users", "design"])
+@pytest.mark.parametrize("name", ["index", "gallery", "viewer", "editor", "admin", "users", "models", "design"])
 def test_app_pages_have_the_user_menu(name):
     text = (WEB / f"{name}.html").read_text()
     assert "<div data-usermenu></div>" in text and '<script type="module" src="/static/nav.js"></script>' in text
